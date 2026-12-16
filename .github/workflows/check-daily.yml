@@ -1,0 +1,29 @@
+name: Check daily schedule
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '43 8 * * *' # 16:43 Asia/Shanghai
+
+permissions:
+  actions: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check for a successful scheduled run in the last 36 hours
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const since = new Date(Date.now() - 36 * 3600000).toISOString();
+            const {data} = await github.rest.actions.listWorkflowRuns({
+              ...context.repo, workflow_id: 'main.yml', event: 'schedule',
+              status: 'success', created: '>=' + since, per_page: 1
+            });
+            const latest = data.workflow_runs[0];
+            if (!latest) {
+              core.setFailed('No successful scheduled digest in 36 hours. Check Send emails daily and its cron triggers.');
+            } else {
+              core.info('Latest successful scheduled run: ' + latest.html_url);
+            }

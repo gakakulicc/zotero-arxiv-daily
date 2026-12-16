@@ -7,8 +7,8 @@ on:
         type: boolean
         default: true
   schedule:
-    - cron: '0 21 * * *' # 05:00 Asia/Shanghai on the following UTC date.
-    - cron: '0 2 * * *' # 10:00 Asia/Shanghai; skip an already delivered digest.
+    - cron: '17 21 * * *' # 05:17 Asia/Shanghai on the following UTC date.
+    - cron: '17 2 * * *' # 10:17 Asia/Shanghai; skip an already delivered digest.
 
 permissions:
   contents: read
@@ -37,7 +37,7 @@ jobs:
           printf '## Code version\n\n- Commit: `%s`\n- Run attempt: %s\n' "$revision" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Determine minimum retry interval
-        if: github.event_name == 'schedule' && github.event.schedule == '0 2 * * *'
+        if: github.event_name == 'schedule' && github.event.schedule == '17 2 * * *'
         id: retry-interval
         uses: actions/github-script@v9
         with:
